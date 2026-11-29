@@ -1,0 +1,38 @@
+
+// 根控件
+class RootWidget {
+    virtual class Activity;
+    virtual class State;
+    // member function 是偏函数，表达Class.method语义，已经绑定第一个参数（this Class）
+    virtual function on(action: Activity, callback: member function (self: this RootWidget, action: Activity) -> void) -> void;
+}
+
+// 开关控件示例
+class Switch: RootWidget {
+    final class Activity: Enum {
+        On, Off
+    }
+    class State: Appearance {
+        isOn: defaultOn,
+        isOff: defaultOff,
+
+        operator = (a: this State, b: State) -> void {
+            playAnimation(a, b);
+            a = b;
+        }
+    }
+    function on(action: Activity, callback: member function (self: this Switch, action: Activity) -> void) -> void {
+        action(self, on);
+    }
+
+    state: State,
+    activity: Activity,
+}
+
+// 根画布
+class RootCanvas {
+    virtual class Shape;
+    virtual class Position;
+    virtual class Layout;
+    // ...
+}

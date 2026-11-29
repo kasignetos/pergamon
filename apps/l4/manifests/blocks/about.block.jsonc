@@ -1,0 +1,21 @@
+{
+  "content": "aboutText",
+  "scope": {
+    "visibility": "viewport",
+    "keepAlive": false
+  },
+  "lifecycle": {
+    "mount": "lazy",
+    "unmount": "dispose",
+    "resources": ["font", "image"]
+  },
+  "layout": {
+    "mode": "anchor",
+    "anchor": "top-center",
+    "size": { "width": "min(100%, 72ch)" },
+    "overflow": "visible",
+    "responsive": [
+      { "maxWidth": "760px", "size": { "width": "100%" } }
+    ]
+  }
+}

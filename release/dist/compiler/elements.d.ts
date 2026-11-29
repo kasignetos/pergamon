@@ -1,0 +1,11 @@
+import { ElementRegistry } from './registry.js';
+import type { ElementBuilder } from './types.js';
+export declare const headingElement: ElementBuilder;
+export declare const textElement: ElementBuilder;
+export declare const linkElement: ElementBuilder;
+export declare const buttonElement: ElementBuilder;
+export declare const switchElement: ElementBuilder;
+export declare const checkboxElement: ElementBuilder;
+export declare const sliderElement: ElementBuilder;
+export declare const hamburgerElement: ElementBuilder;
+export declare function createDefaultRegistry(): ElementRegistry;

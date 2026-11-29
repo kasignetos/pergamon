@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "lib": ["es2022", "dom", "dom.iterable", "deno.ns"]
+  },
+  "nodeModulesDir": "none"
+}

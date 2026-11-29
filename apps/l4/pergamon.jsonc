@@ -1,0 +1,33 @@
+{
+  "$schema": "../../packages/config/schema/pergamon.schema.json",
+  "pergamon": 1,
+
+  "site": {
+    "title": "Pergamon Config",
+    "baseUrl": "http://localhost:4321",
+    "lang": "zh-CN"
+  },
+
+  "theme": { "$file": "./theme/eink.jsonc" },
+
+  "sources": {
+    "homeText": { "provider": "markdown", "path": "words/index.md" },
+    "figure": { "provider": "typst", "path": "art/panel.typ" },
+    "menuText": { "provider": "markdown", "path": "words/menu.md" },
+    "aboutText": { "provider": "markdown", "path": "words/about.md" }
+  },
+
+  "pages": {
+    "index": { "$file": "./manifests/index.page.jsonc" },
+    "menu": "./manifests/menu.page.jsonc",
+    "about": { "$file": "./manifests/about.page.jsonc" },
+    "lab": { "$file": "./manifests/lab.page.jsonc" }
+  },
+
+  "routes": {
+    "/l4/index": "index",
+    "/l4/menu": "menu",
+    "/l4/about": "about",
+    "/l4/lab": "lab"
+  }
+}

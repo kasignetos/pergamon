@@ -1,0 +1,251 @@
+/* Base structural CSS. 主题和具体组件的视觉由 theme/implementation 覆盖。 */
+:root {
+  --p-bg: #f4f4f1;
+  --p-ink: #1b1b1b;
+  --p-muted: #666;
+  --p-accent: #555500;
+  --p-paper: #fff;
+  --p-nav-bg: #1b1b1b;
+  --p-nav-ink: #f4f4f1;
+  --p-font-body: Georgia, serif;
+  --p-font-display: Georgia, serif;
+  --p-font-mono: ui-monospace, monospace;
+  --p-scale: 1;
+  --p-radius: 0px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--p-bg);
+  color: var(--p-ink);
+  font-family: var(--p-font-body);
+  font-size: calc(1rem * var(--p-scale));
+  line-height: 1.7;
+}
+
+.p-root {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.p-canvas { position: relative; }
+.p-container { width: 100%; }
+.p-layer { position: absolute; inset: 0; }
+.p-layer-flow { display: flex; }
+.p-slot { min-width: 0; }
+.p-layer-flow > .p-slot { position: relative; }
+
+.p-control {
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.p-control:focus-visible {
+  outline: 2px solid var(--p-accent);
+  outline-offset: 3px;
+}
+
+.p-link { display: inline-flex; flex-direction: column; }
+.p-link-kicker,
+.p-link-meta {
+  font-family: var(--p-font-mono);
+  font-size: .68rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.p-link-title { font-family: var(--p-font-display); font-size: 1.4rem; line-height: 1.1; }
+.p-link-text { font-size: .9rem; line-height: 1.45; }
+.p-link-arrow { font-family: var(--p-font-mono); }
+
+.p-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.4rem;
+  padding: .45em 1em;
+  border: 2px solid currentColor;
+  background: transparent;
+  font-family: var(--p-font-mono);
+  font-size: .72rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.p-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: .6em;
+  border: 0;
+  background: transparent;
+  font-family: var(--p-font-mono);
+  font-size: .72rem;
+}
+
+.p-switch-track {
+  position: relative;
+  display: inline-block;
+  width: 2.7rem;
+  height: 1.45rem;
+  border: 2px solid currentColor;
+}
+
+.p-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: .8rem;
+  height: .8rem;
+  background: currentColor;
+  transition: transform .16s ease;
+}
+
+.p-switch[data-checked="true"] .p-switch-track {
+  background: var(--p-accent);
+  border-color: var(--p-accent);
+}
+
+.p-switch[data-checked="true"] .p-switch-thumb {
+  transform: translateX(1.15rem);
+  background: var(--p-nav-bg);
+}
+
+.p-content { min-width: 0; }
+.p-content-host { min-width: 0; }
+.p-heading h1, .p-heading h2, .p-heading h3, .p-heading h4, .p-heading h5, .p-heading h6 {
+  margin: 0;
+  font-family: var(--p-font-display);
+  line-height: .98;
+  letter-spacing: -.03em;
+}
+.p-heading-kicker {
+  margin: 0 0 .55em;
+  color: var(--p-accent);
+  font-family: var(--p-font-mono);
+  font-size: .68rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.p-html :first-child { margin-top: 0; }
+.p-html :last-child { margin-bottom: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* L2 controls */
+.p-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: .55em;
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+}
+.p-checkbox-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.p-checkbox-box {
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 2px solid currentColor;
+}
+.p-checkbox-box::after {
+  content: '';
+  width: .55rem;
+  height: .3rem;
+  border-left: 3px solid var(--p-accent);
+  border-bottom: 3px solid var(--p-accent);
+  transform: rotate(-45deg) scale(0);
+  transition: transform .15s ease;
+}
+.p-checkbox-input:checked + .p-checkbox-box::after { transform: rotate(-45deg) scale(1); }
+.p-checkbox-label { font-family: var(--p-font-mono); font-size: .72rem; }
+
+.p-slider { display: grid; gap: .3rem; min-width: 10rem; }
+.p-slider-head {
+  display: flex;
+  justify-content: space-between;
+  gap: .6rem;
+  font-family: var(--p-font-mono);
+  font-size: .66rem;
+}
+.p-slider-value { color: var(--p-accent); }
+.p-slider-track { position: relative; height: 1.6rem; display: flex; align-items: center; }
+.p-slider-track::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+  background: color-mix(in srgb, currentColor 28%, transparent);
+}
+.p-slider-fill {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+  background: var(--p-accent);
+}
+.p-slider-track::after {
+  content: '';
+  position: absolute;
+  left: var(--p-slider-progress, 0%);
+  top: 50%;
+  width: .75rem;
+  height: .75rem;
+  transform: translate(-50%, -50%);
+  background: var(--p-accent);
+  pointer-events: none;
+}
+.p-slider-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.p-hamburger {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 2.5rem;
+  height: 2.3rem;
+  padding: .45rem;
+  border: 2px solid currentColor;
+  background: transparent;
+  color: inherit;
+}
+.p-hamburger-line {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  transition: transform .18s ease, opacity .18s ease;
+}
+.p-hamburger[data-open="true"] .p-hamburger-line:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.p-hamburger[data-open="true"] .p-hamburger-line:nth-child(2) { opacity: 0; }
+.p-hamburger[data-open="true"] .p-hamburger-line:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+.p-opaque-surface { position: relative; display: block; width: 100%; min-height: 1px; }

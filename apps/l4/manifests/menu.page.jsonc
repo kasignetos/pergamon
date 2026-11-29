@@ -1,0 +1,13 @@
+{
+  "title": "Menu",
+  "description": "显式 URL 映射的目录页",
+  "layout": "panorama",
+  "blocks": [
+    {
+      "content": "menuText",
+      "scope": "page",
+      "lifecycle": { "mount": "lazy", "unmount": "dispose" },
+      "layout": { "width": "68ch" }
+    }
+  ]
+}

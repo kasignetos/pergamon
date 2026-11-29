@@ -1,0 +1,14 @@
+{
+  "name": "@pergamon/base",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node/index.ts",
+    "./styles/base.css": "./styles/base.css",
+    "./extensions": "./src/extension.ts"
+  },
+  "description": "Pergamon three-primitive static web design base framework",
+  "license": "UNLICENSED"
+}

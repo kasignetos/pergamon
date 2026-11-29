@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/base.astro';
+import { buildAstroPage, type AstroEntryLike } from '../lib/astro-page.ts';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('blog');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props as { entry: AstroEntryLike };
+const { rootMarkup, site } = buildAstroPage(entry);
+const ir = JSON.stringify(site).replaceAll('<', '\\u003c');
+---
+<Base title={entry.data.title}>
+  <div id="app" set:html={rootMarkup}></div>
+  <script is:inline set:html={`window.__ASTRO_IR__ = ${ir};`}></script>
+  <script>
+    import { hydrate } from '../scripts/hydrate.ts';
+    hydrate();
+  </script>
+</Base>

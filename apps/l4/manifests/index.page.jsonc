@@ -1,0 +1,28 @@
+{
+  "title": "Index",
+  "description": "JSONC 驱动的入口页",
+  "layout": "panorama",
+  "blocks": [
+    {
+      "content": "homeText",
+      "scope": "viewport",
+      "lifecycle": {
+        "mount": "eager",
+        "unmount": "dispose",
+        "resources": ["font"]
+      },
+      "layout": {
+        "width": "min(100%, 72ch)",
+        "maxWidth": "72ch",
+        "overflow": "visible"
+      }
+    },
+    {
+      "content": "figure",
+      "layout": {
+        "width": "100%",
+        "overflow": "clip"
+      }
+    }
+  ]
+}

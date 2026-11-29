@@ -1,0 +1,13 @@
+{
+  "name": "@pergamon/runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pergamon browser runtime: static HTML hydration and navigation",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@pergamon/base": "0.1.0"
+  }
+}

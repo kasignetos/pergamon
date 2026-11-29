@@ -1,0 +1,11 @@
+{
+  "id": "eink-olive",
+  "tokens": {
+    "accent": "#555500",
+    "accentSoft": "#d4d46a",
+    "paper": "#e8e8e0",
+    "navBg": "#1c1c1c",
+    "fontDisplay": "Huiwen-mincho",
+    "fontBody": "Gentium"
+  }
+}

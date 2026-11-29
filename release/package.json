@@ -1,0 +1,56 @@
+{
+  "name": "pergamon",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Pergamon three-primitive static web framework",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./base": {
+      "types": "./dist/base/index.d.ts",
+      "import": "./dist/base/index.js"
+    },
+    "./base/extensions": {
+      "types": "./dist/base/extension.d.ts",
+      "import": "./dist/base/extension.js"
+    },
+    "./base/node": {
+      "types": "./dist/base/node/index.d.ts",
+      "import": "./dist/base/node/index.js"
+    },
+    "./config": {
+      "types": "./dist/config/index.d.ts",
+      "import": "./dist/config/index.js"
+    },
+    "./compiler": {
+      "types": "./dist/compiler/index.d.ts",
+      "import": "./dist/compiler/index.js"
+    },
+    "./runtime": {
+      "types": "./dist/runtime/index.d.ts",
+      "import": "./dist/runtime/index.js"
+    },
+    "./schema/pergamon.schema.json": "./schema/pergamon.schema.json",
+    "./styles/base.css": "./styles/base.css",
+    "./typst/pergamon.typ": "./typst/pergamon.typ",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "styles",
+    "schema",
+    "typst",
+    "README.md"
+  ],
+  "sideEffects": [
+    "*.css"
+  ]
+}

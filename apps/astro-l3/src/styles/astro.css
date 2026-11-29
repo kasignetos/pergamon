@@ -1,0 +1,36 @@
+@import '../../../../packages/base/styles/base.css';
+
+:root {
+  --p-bg: #141414;
+  --p-ink: #f2f2f2;
+  --p-muted: #a8a8a0;
+  --p-accent: #d4d46a;
+  --p-paper: #20201e;
+  --p-nav-bg: #0e0e0d;
+  --p-nav-ink: #f2f2f2;
+  --p-font-display: Georgia, 'Times New Roman', serif;
+  --p-font-body: Georgia, 'Times New Roman', serif;
+  --p-font-mono: ui-monospace, monospace;
+}
+
+body { background: var(--p-bg); color: var(--p-ink); }
+#app { min-height: 100vh; padding: 8vh 6vw; }
+.p-heading-1 h1 { max-width: 16ch; font-size: clamp(3rem, 8vw, 7rem); text-transform: uppercase; }
+.p-text { max-width: 58ch; color: var(--p-muted); }
+.p-content-block {
+  width: min(800px, 100%);
+  padding: clamp(18px, 3vw, 30px);
+  background: var(--p-paper);
+  border: 1px solid color-mix(in srgb, var(--p-ink) 24%, transparent);
+  box-shadow: 6px 6px 0 color-mix(in srgb, var(--p-accent) 18%, transparent);
+}
+.p-content-block h2 { margin: 0 0 .5em; font-size: clamp(1.5rem, 3vw, 2.2rem); }
+.p-content-block p { max-width: 68ch; }
+.p-content-block code { font-family: var(--p-font-mono); }
+.p-link.p-variant-nav {
+  display: inline-flex;
+  width: fit-content;
+  padding: 8px 0;
+  color: var(--p-accent);
+  border-bottom: 2px solid var(--p-accent);
+}

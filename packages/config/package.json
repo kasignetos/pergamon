@@ -1,0 +1,11 @@
+{
+  "name": "@pergamon/config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pergamon JSONC entry/reference-tree config loader",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema/pergamon.schema.json": "./schema/pergamon.schema.json"
+  }
+}

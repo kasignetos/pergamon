@@ -1,0 +1,105 @@
+{
+  "title": "Lab",
+  "description": "ElementRegistry 与 elements 树",
+  "layout": "panorama",
+  "elements": [
+    {
+      "type": "heading",
+      "text": "Element Registry",
+      "kicker": "PERGAMON · ELEMENTS"
+    },
+    {
+      "type": "text",
+      "text": "这一页不经过 blocks 预设，而是由 JSONC 的 elements 树经 ElementRegistry 生成 IR。"
+    },
+    {
+      "type": "canvas",
+      "role": "container",
+      "layout": {
+        "width": "100%"
+      },
+      "children": [
+        {
+          "type": "layer",
+          "layout": {
+            "mode": "row",
+            "gap": 12,
+            "wrap": true,
+            "align": "center"
+          },
+          "children": [
+            {
+              "type": "link",
+              "href": "/l4/index",
+              "label": "Index",
+              "variant": "tile"
+            },
+            {
+              "type": "button",
+              "label": "Toggle theme",
+              "actions": [{ "activity": "activate", "action": "toggleTheme" }]
+            },
+            {
+              "type": "switch",
+              "label": "开关",
+              "checked": true,
+              "actions": [{ "activity": "change", "action": "toggleTheme" }]
+            },
+            {
+              "type": "checkbox",
+              "label": "紧凑模式",
+              "checked": false,
+              "actions": [{ "activity": "change", "action": "toggleCompact" }]
+            },
+            {
+              "type": "slider",
+              "label": "字号",
+              "value": 100,
+              "min": 90,
+              "max": 120,
+              "step": 5,
+              "actions": [{ "activity": "input", "action": "setTypeScale" }]
+            },
+            {
+              "type": "hamburger",
+              "label": "菜单",
+              "actions": [{ "activity": "toggle", "action": "toggleMenu" }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "opaque-media",
+      "title": "Opaque media",
+      "progress": 0.62,
+      "actions": [
+        { "activity": "seek", "action": "opaqueSeek" },
+        { "activity": "togglePlay", "action": "opaquePlay" }
+      ]
+    },
+    {
+      "type": "media",
+      "title": "自绘视频窗口 / 进度条",
+      "progress": 0.36,
+      "actions": [
+        { "activity": "seek", "action": "mediaSeek" },
+        { "activity": "togglePlay", "action": "mediaPlay" }
+      ]
+    },
+    {
+      "type": "content",
+      "source": "aboutText",
+      "scope": "viewport",
+      "lifecycle": {
+        "mount": "lazy",
+        "unmount": "dispose",
+        "resources": ["font"]
+      },
+      "layout": {
+        "width": "68ch",
+        "overflow": "visible"
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "../../release/schema/pergamon.schema.json",
+  "pergamon": 1,
+  "site": { "title": "Pergamon Minimal" },
+  "sources": {
+    "hello": { "provider": "html", "path": "hello.html" }
+  },
+  "pages": {
+    "home": {
+      "title": "Home",
+      "elements": [
+        { "type": "heading", "text": "Hello Pergamon" },
+        { "type": "content", "source": "hello" }
+      ]
+    }
+  },
+  "routes": { "/": "home" }
+}

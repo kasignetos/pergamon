@@ -1,0 +1,8 @@
+{
+  "title": "About",
+  "description": "页面引用块引用",
+  "layout": "panorama",
+  "blocks": [
+    { "$file": "./blocks/about.block.jsonc" }
+  ]
+}

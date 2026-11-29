@@ -1,0 +1,14 @@
+{
+  "name": "@pergamon/compiler",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pergamon JSONC element registry and compiler",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@pergamon/base": "0.1.0",
+    "@pergamon/config": "0.1.0"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "pergamon-minimal",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "pergamon": "file:../../release"
+  }
+}
