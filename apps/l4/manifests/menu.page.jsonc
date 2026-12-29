@@ -1,5 +1,11 @@
 {
   "title": "Menu",
+  "motion": {
+    "page": {
+      "forward": "motion.page.slide",
+      "back": "motion.page.slide"
+    }
+  },
   "description": "显式 URL 映射的目录页",
   "layout": "panorama",
   "blocks": [

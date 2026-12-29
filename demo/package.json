@@ -15,6 +15,6 @@
     "dev": "node framework/build.mjs && node framework/build-three.mjs && node ../tools/build-l1.mjs && node ../tools/build-l2.mjs && node ../tools/build-l3.mjs && node ../tools/build-l4.mjs && ASTRO_TELEMETRY_DISABLED=1 npm --prefix ../apps/astro-l3 run build && node server.mjs",
     "test:e2e": "node test/e2e.mjs",
     "test:three": "node test/e2e-three.mjs",
-    "test:all": "node --test ../packages/config/test/*.test.ts && node --test ../packages/compiler/test/*.test.ts && node test/e2e.mjs && node test/e2e-labs.mjs && node test/e2e-three.mjs && node ../test/e2e-l1.mjs && node ../test/e2e-l2.mjs && node ../test/e2e-l3.mjs && node ../test/e2e-astro.mjs && node ../test/a11y-l3.mjs && node ../test/visual-l3.mjs && node ../test/e2e-l4.mjs && node ../test/e2e-l4-runtime.mjs"
+    "test:all": "node --test ../packages/config/test/*.test.ts && node --test ../packages/compiler/test/*.test.ts && node test/e2e.mjs && node test/e2e-labs.mjs && node test/e2e-three.mjs && node ../test/e2e-l1.mjs && node ../test/e2e-l2.mjs && node ../test/e2e-l3.mjs && node ../test/e2e-astro.mjs && node ../test/a11y-l3.mjs && node ../test/visual-l3.mjs && node ../test/e2e-l4.mjs && node ../test/e2e-l4-runtime.mjs && node ../test/e2e-l4-debug.mjs"
   }
 }

@@ -10,5 +10,6 @@ export function createScene(site, route, options = {}) {
         providers: options.providers ?? createDefaultProviders(),
         controlRenderers: options.controlRenderers,
         opaqueControls: options.opaqueControls,
+        motion: options.motion,
     });
 }

@@ -1,6 +1,7 @@
 import type { IRControlNode } from './ir.ts';
 import type { SceneNode, Scene } from './scene-node.ts';
-import type { Message } from './message.ts';
+import type { ActionTrace, Message } from './message.ts';
+import type { Dispose } from './lifecycle.ts';
 import type { ScopeSnapshot } from './scope.ts';
 
 export interface InspectWarning {
@@ -16,6 +17,10 @@ export interface InspectNode {
   depth: number;
   children: InspectNode[];
   detail?: string;
+  scopeId?: string;
+  scopeActive?: boolean;
+  resources?: number;
+  opaque?: boolean;
 }
 
 export interface InspectControl {
@@ -33,6 +38,7 @@ export interface InspectSnapshot {
   tree: InspectNode;
   controls: InspectControl[];
   messages: Message[];
+  actions: ActionTrace[];
 }
 
 export class MessageRecorder {
@@ -66,10 +72,16 @@ export class MessageRecorder {
 export class SceneInspector {
   readonly scene: Scene;
   readonly recorder: MessageRecorder;
+  private readonly actions: ActionTrace[] = [];
+  private readonly offActions: Dispose;
 
   constructor(scene: Scene) {
     this.scene = scene;
     this.recorder = new MessageRecorder(scene);
+    this.offActions = scene.actions.onRun((trace) => {
+      this.actions.push(trace);
+      if (this.actions.length > 40) this.actions.shift();
+    });
   }
 
   snapshot(): InspectSnapshot {
@@ -92,10 +104,12 @@ export class SceneInspector {
           };
         }),
       messages: this.recorder.all,
+      actions: [...this.actions],
     };
   }
 
   dispose(): void {
+    this.offActions();
     this.recorder.dispose();
   }
 
@@ -113,6 +127,10 @@ export class SceneInspector {
       type,
       depth,
       detail,
+      scopeId: node.scope.id,
+      scopeActive: node.scope.isActive(),
+      resources: node.scope.registry.snapshot().length,
+      opaque: node.kind === 'control' && this.scene.opaqueControls?.has((ir as IRControlNode).type) === true,
       children: node.children().map((child) => this.tree(child, depth + 1)),
     };
   }

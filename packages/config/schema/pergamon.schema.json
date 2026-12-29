@@ -88,6 +88,9 @@
     },
     "build": {
       "type": "object"
+    },
+    "motion": {
+      "$ref": "#/$defs/motion"
     }
   },
   "additionalProperties": false,
@@ -325,6 +328,9 @@
         },
         "meta": {
           "type": "object"
+        },
+        "motion": {
+          "$ref": "#/$defs/motion"
         }
       }
     },
@@ -679,6 +685,9 @@
         },
         "layout": {
           "$ref": "#/$defs/layout"
+        },
+        "motion": {
+          "$ref": "#/$defs/motion"
         }
       },
       "additionalProperties": false
@@ -726,6 +735,9 @@
         },
         "meta": {
           "type": "object"
+        },
+        "motion": {
+          "$ref": "#/$defs/motion"
         }
       },
       "additionalProperties": false
@@ -757,6 +769,75 @@
         }
       },
       "additionalProperties": true
+    },
+    "motion": {
+      "type": "object",
+      "properties": {
+        "transition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "enter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "waiting": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "enter": {
+              "type": "string",
+              "minLength": 1
+            },
+            "exit": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "forward": {
+              "type": "string",
+              "minLength": 1
+            },
+            "back": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "default": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

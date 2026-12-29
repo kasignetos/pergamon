@@ -10,5 +10,6 @@
   "dependencies": {
     "@pergamon/base": "0.1.0",
     "@pergamon/config": "0.1.0"
-  }
+  },
+  "license": "UNLICENSED"
 }

@@ -1,4 +1,4 @@
-import { type IRActionBinding, type IRAppearance, type IRContainerCanvas, type IRContentNode, type IRControlNode, type IRLayout, type IRLayerCanvas, type IRPosition, type IRRootControl, type IRRoute, type IRSite, type IRChildNode } from './ir.js';
+import { type IRActionBinding, type IRAppearance, type IRContainerCanvas, type IRContentNode, type IRControlNode, type IRLayout, type IRLayerCanvas, type IRPosition, type IRRootControl, type IRRoute, type IRMotionSpec, type IRSite, type IRChildNode } from './ir.js';
 export interface PositionOptions extends IRPosition {
 }
 export interface ContainerOptions {
@@ -119,6 +119,7 @@ export interface RouteOptions {
     path: string;
     title: string;
     description?: string;
+    motion?: IRMotionSpec;
     root: IRRootControl;
 }
 export declare function route(options: RouteOptions): IRRoute;
@@ -126,6 +127,7 @@ export interface SiteOptions {
     id?: string;
     title: string;
     theme: string;
+    motion?: IRMotionSpec;
     routes: IRRoute[];
     meta?: Record<string, unknown>;
 }

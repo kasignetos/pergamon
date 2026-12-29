@@ -1,5 +1,11 @@
 {
   "title": "Lab",
+  "motion": {
+    "page": {
+      "forward": "motion.page.slide",
+      "back": "motion.page.slide"
+    }
+  },
   "description": "ElementRegistry 与 elements 树",
   "layout": "panorama",
   "elements": [
@@ -37,12 +43,19 @@
             {
               "type": "button",
               "label": "Toggle theme",
+              "motion": { "transition": "motion.press" },
               "actions": [{ "activity": "activate", "action": "toggleTheme" }]
             },
             {
               "type": "switch",
               "label": "开关",
               "checked": true,
+              "motion": {
+                "states": {
+                  "on": "motion.spring",
+                  "off": "motion.spring"
+                }
+              },
               "actions": [{ "activity": "change", "action": "toggleTheme" }]
             },
             {
@@ -88,8 +101,21 @@
       ]
     },
     {
+      "type": "devtools",
+      "id": "pergamon-l4-lab-devtools",
+      "label": "Open debug"
+    },
+    {
       "type": "content",
       "source": "aboutText",
+      "motion": {
+        "enter": "motion.presence.fade-up",
+        "waiting": "motion.loop.spinner",
+        "scope": {
+          "enter": "motion.presence.fade",
+          "exit": "motion.presence.fade"
+        }
+      },
       "scope": "viewport",
       "lifecycle": {
         "mount": "lazy",

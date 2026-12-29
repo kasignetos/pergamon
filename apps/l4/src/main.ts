@@ -7,6 +7,7 @@ import {
   type IRSite,
 } from '../../../packages/base/src/index.ts';
 import { startPergamonRuntime } from '../../../packages/runtime/src/index.ts';
+import { DebugWindow, devtoolsOpaque, installDevTools } from '../../../packages/devtools/src/index.ts';
 import { mediaRenderer } from '../custom/media.ts';
 import { opaqueMediaDefinition } from '../custom/opaque-media.ts';
 
@@ -17,6 +18,7 @@ declare global {
       site: IRSite;
       runtime: ReturnType<typeof startPergamonRuntime>;
     };
+    __PERGAMON_DEBUG__?: DebugWindow;
   }
 }
 
@@ -77,10 +79,18 @@ function createActions(host: HTMLElement): ActionRegistry {
 const host = document.querySelector<HTMLElement>('#app');
 const site = window.__SITE_IR__;
 if (host && site) {
+  const debugParam = new URLSearchParams(location.search).get('debug');
+  const debug = installDevTools(document.body, {
+    autoOpen: debugParam !== null,
+    preferDialog: debugParam === 'dialog',
+    showLauncher: debugParam !== null,
+  });
+  window.__PERGAMON_DEBUG__ = debug;
   const controlRenderers = new ControlRendererRegistry();
   controlRenderers.register(mediaRenderer);
   const opaqueControls = new OpaqueControlRegistry();
   opaqueControls.register(opaqueMediaDefinition);
+  opaqueControls.register(devtoolsOpaque);
   const runtime = startPergamonRuntime({
     site,
     host,
@@ -88,6 +98,8 @@ if (host && site) {
     actions: createActions(host),
     controlRenderers,
     opaqueControls,
+    onScene: (scene) => debug.bind(scene),
+    onEvent: (event) => debug.event(event),
   });
   window.__PERGAMON__ = { site, runtime };
 }

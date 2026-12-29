@@ -25,9 +25,16 @@ export class MessageRecorder {
 export class SceneInspector {
     scene;
     recorder;
+    actions = [];
+    offActions;
     constructor(scene) {
         this.scene = scene;
         this.recorder = new MessageRecorder(scene);
+        this.offActions = scene.actions.onRun((trace) => {
+            this.actions.push(trace);
+            if (this.actions.length > 40)
+                this.actions.shift();
+        });
     }
     snapshot() {
         const warnings = this.diagnostics();
@@ -49,9 +56,11 @@ export class SceneInspector {
                 };
             }),
             messages: this.recorder.all,
+            actions: [...this.actions],
         };
     }
     dispose() {
+        this.offActions();
         this.recorder.dispose();
     }
     tree(node, depth) {
@@ -68,6 +77,10 @@ export class SceneInspector {
             type,
             depth,
             detail,
+            scopeId: node.scope.id,
+            scopeActive: node.scope.isActive(),
+            resources: node.scope.registry.snapshot().length,
+            opaque: node.kind === 'control' && this.scene.opaqueControls?.has(ir.type) === true,
             children: node.children().map((child) => this.tree(child, depth + 1)),
         };
     }

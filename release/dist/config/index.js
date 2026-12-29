@@ -10,6 +10,8 @@ export async function loadPergamon(entryFile, options = {}) {
     const issues = validatePergamon(resolved.config, {
         providerIds: options.providerIds,
         elementTypes: options.elementTypes,
+        motionTokens: options.motionTokens,
+        motionProfiles: options.motionProfiles,
         strict: options.strict,
     });
     return { ...resolved, issues };

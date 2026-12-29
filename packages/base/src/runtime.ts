@@ -5,6 +5,7 @@ import { createDefaultProviders } from './providers.ts';
 import type { ContentProviderRegistry } from './scene-node.ts';
 import type { ControlRendererRegistry } from './render/custom.ts';
 import type { OpaqueControlRegistry } from './render/opaque.ts';
+import type { MotionController } from './motion.ts';
 
 export interface CreateSceneOptions {
   actions?: ActionRegistry;
@@ -12,6 +13,7 @@ export interface CreateSceneOptions {
   providers?: ContentProviderRegistry;
   controlRenderers?: ControlRendererRegistry;
   opaqueControls?: OpaqueControlRegistry;
+  motion?: MotionController;
 }
 
 export function createScene(site: IRSite, route: IRRoute, options: CreateSceneOptions = {}): Scene {
@@ -23,5 +25,6 @@ export function createScene(site: IRSite, route: IRRoute, options: CreateSceneOp
     providers: options.providers ?? createDefaultProviders(),
     controlRenderers: options.controlRenderers,
     opaqueControls: options.opaqueControls,
+    motion: options.motion,
   });
 }

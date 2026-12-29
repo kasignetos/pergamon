@@ -188,3 +188,46 @@ test('formatPergamonIssues includes severity, code and JSONC path', () => {
   assert.match(text, /ERROR SITE_TITLE site\.title/);
   assert.match(text, /ERROR BLOCK_MISSING_SOURCE pages\.home\.blocks\[0\]\.content/);
 });
+
+test('motion tokens are validated as config objects', () => {
+  const base = {
+    pergamon: 1,
+    site: { title: 'Motion' },
+    sources: {},
+    pages: {
+      home: {
+        title: 'Home',
+        elements: [
+          { type: 'button', label: 'Go', motion: { transition: 'motion.press' } },
+        ],
+      },
+    },
+    routes: { '/': 'home' },
+  };
+  const valid = validatePergamon(base, { strict: true });
+  assert.equal(valid.filter((issue) => issue.severity === 'error').length, 0);
+  const invalid = validatePergamon({
+    ...base,
+    pages: { home: { title: 'Home', elements: [{ type: 'button', label: 'Go', motion: 'nope' }] } },
+  }, { strict: true });
+  assert.ok(invalid.some((issue) => issue.code === 'MOTION_OBJECT'));
+});
+
+test('motion token and profile diagnostics use registered lists', () => {
+  const config = {
+    pergamon: 1,
+    site: { title: 'Motion registry' },
+    sources: {},
+    pages: {
+      home: {
+        title: 'Home',
+        elements: [{ type: 'button', label: 'Go', motion: { transition: 'custom.press' } }],
+      },
+    },
+    routes: { '/': 'home' },
+  };
+  const valid = validatePergamon(config as any, { motionTokens: ['custom.press'] });
+  assert.equal(valid.some((issue) => issue.code === 'MOTION_UNKNOWN'), false);
+  const invalid = validatePergamon(config as any, { motionTokens: ['motion.press'] });
+  assert.ok(invalid.some((issue) => issue.code === 'MOTION_UNKNOWN'));
+});

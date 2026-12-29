@@ -9,8 +9,19 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const build = path.join(root, '.release-build');
 const release = path.join(root, 'release');
 const src = path.join(build, 'src');
-const tsc = process.env.TSC || '/home/tomato/.local/share/zed/extensions/work/html/node_modules/typescript/lib/tsc.js';
-const typeRoots = process.env.TYPE_ROOTS || '/home/tomato/.local/share/zed/extensions/work/html/node_modules/@types';
+const tscCandidates = [
+  process.env.TSC,
+  path.join(root, 'node_modules/typescript/lib/tsc.js'),
+  '/home/tomato/.local/share/zed/extensions/work/html/node_modules/typescript/lib/tsc.js',
+].filter(Boolean);
+const tscFile = tscCandidates.find((candidate) => fs.existsSync(candidate));
+const tsc = tscFile || 'tsc';
+const typeRootCandidates = [
+  process.env.TYPE_ROOTS,
+  path.join(root, 'node_modules/@types'),
+  '/home/tomato/.local/share/zed/extensions/work/html/node_modules/@types',
+].filter(Boolean);
+const typeRoots = typeRootCandidates.find((candidate) => fs.existsSync(candidate));
 
 function copyDir(from, to) {
   fs.mkdirSync(to, { recursive: true });
@@ -26,6 +37,7 @@ function rewritePackageImports(file) {
   let code = fs.readFileSync(file, 'utf8');
   code = code.replace(/\.\.\/\.\.\/base\/src\/([^'"]+)\.ts/g, '../base/$1.ts');
   code = code.replace(/\.\.\/\.\.\/config\/src\/([^'"]+)\.ts/g, '../config/$1.ts');
+  code = code.replace(/\.\.\/\.\.\/compiler\/src\/([^'"]+)\.ts/g, '../compiler/$1.ts');
   fs.writeFileSync(file, code);
 }
 
@@ -38,7 +50,8 @@ copyDir(path.join(root, 'packages/base/src'), path.join(src, 'base'));
 copyDir(path.join(root, 'packages/config/src'), path.join(src, 'config'));
 copyDir(path.join(root, 'packages/compiler/src'), path.join(src, 'compiler'));
 copyDir(path.join(root, 'packages/runtime/src'), path.join(src, 'runtime'));
-for (const packageName of ['compiler', 'runtime']) {
+copyDir(path.join(root, 'packages/devtools/src'), path.join(src, 'devtools'));
+for (const packageName of ['compiler', 'runtime', 'devtools']) {
   for (const file of fs.readdirSync(path.join(src, packageName))) {
     if (file.endsWith('.ts')) rewritePackageImports(path.join(src, packageName, file));
   }
@@ -61,13 +74,13 @@ const tsconfig = {
     esModuleInterop: true,
     allowImportingTsExtensions: true,
     rewriteRelativeImportExtensions: true,
-    typeRoots: [typeRoots],
+    ...(typeRoots ? { typeRoots: [typeRoots] } : {}),
     types: ['node'],
   },
   include: [path.join(src, '**/*.ts')],
 };
 fs.writeFileSync(path.join(build, 'tsconfig.json'), JSON.stringify(tsconfig, null, 2), 'utf8');
-execFileSync(process.execPath, [tsc, '-p', path.join(build, 'tsconfig.json')], { stdio: 'inherit' });
+execFileSync(tscFile ? process.execPath : 'tsc', tscFile ? [tscFile, '-p', path.join(build, 'tsconfig.json')] : ['-p', path.join(build, 'tsconfig.json')], { stdio: 'inherit' });
 
 // tsc's rewriteRelativeImportExtensions currently leaves .ts in .d.ts; publish .js specifiers.
 function rewriteDeclarations(dir) {
@@ -105,6 +118,7 @@ const pkg = {
     './config': { types: './dist/config/index.d.ts', import: './dist/config/index.js' },
     './compiler': { types: './dist/compiler/index.d.ts', import: './dist/compiler/index.js' },
     './runtime': { types: './dist/runtime/index.d.ts', import: './dist/runtime/index.js' },
+    './devtools': { types: './dist/devtools/index.d.ts', import: './dist/devtools/index.js' },
     './schema/pergamon.schema.json': './schema/pergamon.schema.json',
     './styles/base.css': './styles/base.css',
     './typst/pergamon.typ': './typst/pergamon.typ',

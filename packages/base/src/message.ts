@@ -1,4 +1,5 @@
 import type { Scope } from './scope.ts';
+import type { Dispose } from './lifecycle.ts';
 
 export type MessageScope = 'self' | 'container' | 'page' | 'environment';
 
@@ -67,8 +68,17 @@ export interface ActionContext {
 
 export type ActionHandler = (context: ActionContext) => Message | void;
 
+export interface ActionTrace {
+  action: string;
+  sourceId?: string;
+  controlType?: string;
+  params?: Record<string, unknown>;
+  at: number;
+}
+
 export class ActionRegistry {
   private readonly handlers = new Map<string, ActionHandler>();
+  private readonly traceHandlers = new Set<(trace: ActionTrace) => void>();
 
   register(name: string, handler: ActionHandler): () => void {
     this.handlers.set(name, handler);
@@ -78,6 +88,7 @@ export class ActionRegistry {
   }
 
   run(name: string, context: Omit<ActionContext, 'action'>): Message | void {
+    this.trace(name, context);
     const handler = this.handlers.get(name);
     if (!handler) return undefined;
     return handler({ action: name, ...context });
@@ -85,5 +96,21 @@ export class ActionRegistry {
 
   has(name: string): boolean {
     return this.handlers.has(name);
+  }
+
+  onRun(handler: (trace: ActionTrace) => void): Dispose {
+    this.traceHandlers.add(handler);
+    return () => this.traceHandlers.delete(handler);
+  }
+
+  trace(name: string, context: Omit<ActionContext, 'action'>): void {
+    const trace: ActionTrace = {
+      action: name,
+      sourceId: context.sourceId,
+      controlType: context.controlType,
+      params: context.params,
+      at: Date.now(),
+    };
+    for (const handler of [...this.traceHandlers]) handler(trace);
   }
 }

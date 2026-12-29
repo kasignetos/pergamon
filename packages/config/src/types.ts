@@ -12,6 +12,19 @@ export interface LifecycleConfig {
   resources?: string[];
 }
 
+export interface MotionConfig {
+  profile?: string;
+  default?: string;
+  transition?: string;
+  states?: Record<string, string>;
+  enter?: string;
+  exit?: string;
+  waiting?: string;
+  hint?: string;
+  scope?: { enter?: string; exit?: string };
+  page?: { forward?: string; back?: string };
+}
+
 export interface LayoutConfig {
   mode?: 'anchor' | 'row' | 'column' | 'grid';
   anchor?: string;
@@ -43,6 +56,7 @@ export interface BlockConfig {
   scope?: ScopeVisibility | ScopeConfig;
   lifecycle?: LifecycleConfig;
   layout?: LayoutConfig;
+  motion?: MotionConfig;
 }
 
 export interface ElementConfig {
@@ -54,6 +68,7 @@ export interface ElementConfig {
   scope?: ScopeVisibility | ScopeConfig;
   lifecycle?: LifecycleConfig;
   layout?: LayoutConfig;
+  motion?: MotionConfig;
   children?: ElementConfig[];
 }
 
@@ -71,6 +86,7 @@ export interface PageConfig {
   elements?: ElementConfig[];
   nav?: string;
   order?: number;
+  motion?: MotionConfig;
   meta?: Record<string, unknown>;
 }
 
@@ -85,6 +101,7 @@ export interface PergamonConfig {
   pergamon: 1 | number;
   site: SiteConfig;
   theme?: string | Record<string, unknown>;
+  motion?: MotionConfig;
   sources: Record<string, SourceConfig>;
   pages: Record<string, PageConfig>;
   routes: Record<string, string>;
@@ -100,6 +117,8 @@ export interface PergamonIssue {
 
 export interface PergamonValidationOptions {
   providerIds?: string[];
+  motionTokens?: string[];
+  motionProfiles?: string[];
   elementTypes?: string[];
   strict?: boolean;
 }

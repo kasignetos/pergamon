@@ -12,6 +12,7 @@ packages/
 ├─ config/     @pergamon/config     JSONC 入口、引用树、schema/诊断
 ├─ compiler/   @pergamon/compiler   ElementRegistry、JSONC → IR
 ├─ runtime/    @pergamon/runtime    浏览器 hydration/站内导航
+├─ devtools/   @pergamon/devtools   原生调试窗口/opaque launcher
 └─ typst/      pergamon.typ         Typst 内容包装
 
 apps/
@@ -40,6 +41,7 @@ pergamon
 ├─ pergamon/config
 ├─ pergamon/compiler
 ├─ pergamon/runtime
+├─ pergamon/devtools
 ├─ pergamon/schema/pergamon.schema.json
 ├─ pergamon/styles/base.css
 └─ pergamon/typst/pergamon.typ

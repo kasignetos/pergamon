@@ -7,6 +7,7 @@ import {
   route,
   site,
   text,
+  resolveMotionSpec,
   type IRChildNode,
   type IRContainerCanvas,
   type IRNode,
@@ -84,6 +85,7 @@ function blockChildren(page: PergamonConfig['pages'][string], pageId: string, co
     if (block.scope !== undefined) node.scope = normalizeScope(block.scope);
     if (block.lifecycle !== undefined) node.lifecycle = normalizeLifecycle(block.lifecycle);
     node.position = layoutToPosition(block.layout);
+    if (block.motion) node.motion = resolveMotionSpec(block.motion);
     node.meta = { ...(node.meta ?? {}), configPath: `${context.path}.blocks[${index}]`, source: block.content };
     children.push(node);
   }
@@ -156,6 +158,7 @@ function buildPage(
     path: routePath,
     title: page.title,
     description: page.description,
+    motion: resolveMotionSpec(page.motion),
     root: {
       kind: 'control',
       type: 'root',
@@ -178,6 +181,7 @@ export function compilePergamonSite(
     theme: typeof config.theme === 'object' && config.theme && 'id' in config.theme
       ? String((config.theme as Record<string, unknown>).id)
       : 'dark',
+    motion: resolveMotionSpec(config.motion),
     routes,
     meta: {
       ...(options.meta ?? {}),

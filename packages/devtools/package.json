@@ -1,0 +1,15 @@
+{
+  "name": "@pergamon/devtools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pergamon native dev window and opaque launcher",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@pergamon/base": "0.1.0",
+    "@pergamon/compiler": "0.1.0"
+  },
+  "license": "UNLICENSED"
+}

@@ -20,7 +20,7 @@ const BUILTIN_ELEMENT_TYPES = new Set([
   'link', 'button', 'switch', 'checkbox', 'slider', 'hamburger',
 ]);
 
-const ELEMENT_BASE_KEYS = new Set(['type', 'id', 'scope', 'lifecycle', 'layout', 'appearance', 'meta']);
+const ELEMENT_BASE_KEYS = new Set(['type', 'id', 'scope', 'lifecycle', 'layout', 'appearance', 'motion', 'meta']);
 const ELEMENT_FIELDS: Record<string, Set<string>> = {
   container: new Set(['children']),
   layer: new Set(['children']),
@@ -65,6 +65,7 @@ export function validatePergamon(config: unknown, options: PergamonValidationOpt
   }
   const configObject = config as Partial<PergamonConfig>;
   if (configObject.pergamon !== 1) error('CONFIG_VERSION', 'pergamon', 'expected pergamon: 1');
+  if (configObject.motion !== undefined) validateMotion(configObject.motion, 'motion', error, options);
   if (!isRecord(configObject.site) || !isNonEmptyString(configObject.site.title)) {
     error('SITE_TITLE', 'site.title', 'site.title must be a non-empty string');
   }
@@ -125,13 +126,14 @@ function validatePage(
   }
   const pageConfig = page as Partial<PageConfig>;
   if (options.strict) {
-    const allowed = new Set(['title', 'description', 'layout', 'blocks', 'elements', 'nav', 'order', 'meta']);
+    const allowed = new Set(['title', 'description', 'layout', 'blocks', 'elements', 'nav', 'order', 'motion', 'meta']);
     for (const key of Object.keys(pageConfig)) if (!allowed.has(key)) error('PAGE_KEY', `${path}.${key}`, `unknown page key "${key}"`);
   }
   if (!isNonEmptyString(pageConfig.title)) error('PAGE_TITLE', `${path}.title`, 'must be a non-empty string');
   if (pageConfig.layout !== undefined && typeof pageConfig.layout !== 'string' && !isRecord(pageConfig.layout)) {
     error('PAGE_LAYOUT', `${path}.layout`, 'must be a preset id or object');
   }
+  if (pageConfig.motion !== undefined) validateMotion(pageConfig.motion, `${path}.motion`, error, options);
   const blocks = pageConfig.blocks;
   const elements = pageConfig.elements;
   if (blocks !== undefined && elements !== undefined) {
@@ -178,6 +180,7 @@ function validateBlock(
   validateScope(block.scope, `${path}.scope`, error);
   validateLifecycle(block.lifecycle, `${path}.lifecycle`, error);
   validateLayout(block.layout, `${path}.layout`, error, options);
+  if (block.motion !== undefined) validateMotion(block.motion, `${path}.motion`, error, options);
 }
 
 function validateElement(
@@ -204,6 +207,7 @@ function validateElement(
   validateLayout(element.layout, `${path}.layout`, error, options);
   if (element.appearance !== undefined && !isRecord(element.appearance)) error('ELEMENT_APPEARANCE', `${path}.appearance`, 'must be an object');
   if (element.meta !== undefined && !isRecord(element.meta)) error('ELEMENT_META', `${path}.meta`, 'must be an object');
+  if (element.motion !== undefined) validateMotion(element.motion, `${path}.motion`, error, options);
   if (typeof type === 'string' && options.strict && BUILTIN_ELEMENT_TYPES.has(type)) {
     const allowed = new Set([...ELEMENT_BASE_KEYS, ...(ELEMENT_FIELDS[type] ?? [])]);
     for (const key of Object.keys(element)) {
@@ -300,6 +304,52 @@ function validateActions(
     if (action.params !== undefined && !isRecord(action.params)) error('ACTION_PARAMS', `${actionPath}.params`, 'params must be an object');
     if (action.scope !== undefined && !isNonEmptyString(action.scope)) error('ACTION_SCOPE', `${actionPath}.scope`, 'scope must be a non-empty string');
   });
+}
+
+function validateMotion(
+  value: unknown,
+  path: string,
+  error: (code: string, path: string, message: string) => void,
+  options: PergamonValidationOptions,
+): void {
+  if (!isRecord(value)) {
+    error('MOTION_OBJECT', path, 'motion must be an object');
+    return;
+  }
+  const tokens = new Set(options.motionTokens ?? []);
+  const profiles = new Set(options.motionProfiles ?? []);
+  const checkToken = (token: unknown, tokenPath: string): void => {
+    if (typeof token !== 'string') return;
+    if (tokens.size > 0 && !tokens.has(token)) error('MOTION_UNKNOWN', tokenPath, `unknown motion token "${token}"`);
+  };
+  if (typeof value.profile === 'string' && profiles.size > 0 && !profiles.has(value.profile)) {
+    error('MOTION_PROFILE_UNKNOWN', `${path}.profile`, `unknown motion profile "${value.profile}"`);
+  }
+  for (const key of ['profile', 'default', 'transition', 'enter', 'exit', 'waiting', 'hint']) {
+    if (value[key] !== undefined && !isNonEmptyString(value[key])) error('MOTION_TOKEN', `${path}.${key}`, 'must be a non-empty token');
+    else if (key !== 'profile') checkToken(value[key], `${path}.${key}`);
+  }
+  if (value.page !== undefined) {
+    if (!isRecord(value.page)) error('MOTION_PAGE', `${path}.page`, 'page must be an object');
+    else for (const key of ['forward', 'back']) {
+      if (value.page[key] !== undefined && !isNonEmptyString(value.page[key])) error('MOTION_TOKEN', `${path}.page.${key}`, 'must be a non-empty token');
+      else checkToken(value.page[key], `${path}.page.${key}`);
+    }
+  }
+  if (value.scope !== undefined) {
+    if (!isRecord(value.scope)) error('MOTION_SCOPE', `${path}.scope`, 'scope must be an object');
+    else for (const key of ['enter', 'exit']) {
+      if (value.scope[key] !== undefined && !isNonEmptyString(value.scope[key])) error('MOTION_TOKEN', `${path}.scope.${key}`, 'must be a non-empty token');
+      else checkToken(value.scope[key], `${path}.scope.${key}`);
+    }
+  }
+  if (value.states !== undefined) {
+    if (!isRecord(value.states)) error('MOTION_STATES', `${path}.states`, 'states must be an object');
+    else for (const [state, token] of Object.entries(value.states)) {
+      if (!isNonEmptyString(token)) error('MOTION_TOKEN', `${path}.states.${state}`, 'must be a non-empty token');
+      else checkToken(token, `${path}.states.${state}`);
+    }
+  }
 }
 
 function validateScope(

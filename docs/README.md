@@ -42,6 +42,8 @@
 | [`16-package-structure-and-release.md`](./16-package-structure-and-release.md) | 包结构、发布入口与最小样例 | 框架实现者、使用者 |
 | [`17-technical-debt.md`](../devlog/17-technical-debt.md) | 历史债务清点、已处理项与 opaque 前置条件 | 框架实现者 |
 | [`18-opaque-controls.md`](./18-opaque-controls.md) | Opaque 控件边界、RAII、scope/surface 与 L4 原型 | 框架实现者、外部控件作者 |
+| [`19-animation-design-and-plan.md`](./19-animation-design-and-plan.md) | 动画情景、正交要素、Motion 接口与分阶段开发计划 | 框架实现者、设计 |
+| [`20-devtools.md`](./20-devtools.md) | Native Debug Window、三标签、Action/Motion trace 与 SceneInspector 增强 | 框架实现者 |
 
 ## 当前最小 demo
 

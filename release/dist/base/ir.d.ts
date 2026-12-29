@@ -55,6 +55,24 @@ export interface IRActionBinding {
     params?: Record<string, unknown>;
     scope?: IRActionScope;
 }
+export interface IRMotionSpec {
+    profile?: string;
+    default?: string;
+    transition?: string;
+    states?: Record<string, string>;
+    enter?: string;
+    exit?: string;
+    waiting?: string;
+    hint?: string;
+    scope?: {
+        enter?: string;
+        exit?: string;
+    };
+    page?: {
+        forward?: string;
+        back?: string;
+    };
+}
 export interface IRScopeSpec {
     visibility?: 'page' | 'viewport' | 'persistent' | 'functional';
     keepAlive?: boolean;
@@ -70,6 +88,7 @@ export interface IRBase {
     kind: NodeKind;
     position?: IRPosition;
     appearance?: IRAppearance;
+    motion?: IRMotionSpec;
     scope?: IRScopeSpec;
     lifecycle?: IRLifecycleSpec;
     meta?: Record<string, unknown>;
@@ -111,6 +130,7 @@ export interface IRRoute {
     path: string;
     title: string;
     description?: string;
+    motion?: IRMotionSpec;
     root: IRRootControl;
 }
 export interface IRSite {
@@ -118,6 +138,7 @@ export interface IRSite {
     id: string;
     title: string;
     theme: string;
+    motion?: IRMotionSpec;
     routes: IRRoute[];
     meta?: Record<string, unknown>;
 }

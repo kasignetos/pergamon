@@ -1,5 +1,5 @@
 import type { Scene } from './scene-node.js';
-import type { Message } from './message.js';
+import type { ActionTrace, Message } from './message.js';
 import type { ScopeSnapshot } from './scope.js';
 export interface InspectWarning {
     code: string;
@@ -13,6 +13,10 @@ export interface InspectNode {
     depth: number;
     children: InspectNode[];
     detail?: string;
+    scopeId?: string;
+    scopeActive?: boolean;
+    resources?: number;
+    opaque?: boolean;
 }
 export interface InspectControl {
     id: string;
@@ -28,6 +32,7 @@ export interface InspectSnapshot {
     tree: InspectNode;
     controls: InspectControl[];
     messages: Message[];
+    actions: ActionTrace[];
 }
 export declare class MessageRecorder {
     private readonly messages;
@@ -41,6 +46,8 @@ export declare class MessageRecorder {
 export declare class SceneInspector {
     readonly scene: Scene;
     readonly recorder: MessageRecorder;
+    private readonly actions;
+    private readonly offActions;
     constructor(scene: Scene);
     snapshot(): InspectSnapshot;
     dispose(): void;

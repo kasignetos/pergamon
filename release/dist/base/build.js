@@ -163,6 +163,7 @@ export function route(options) {
         path: options.path,
         title: options.title,
         description: options.description,
+        motion: options.motion,
         root: options.root,
     };
 }
@@ -172,6 +173,7 @@ export function site(options) {
         id: options.id ?? nextId('site'),
         title: options.title,
         theme: options.theme,
+        motion: options.motion,
         routes: options.routes,
         meta: options.meta,
     };

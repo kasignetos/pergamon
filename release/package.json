@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Pergamon three-primitive static web framework",
-  "license": "UNLICENSED",
+  "license": "MITNC-1.1",
   "engines": {
     "node": ">=20"
   },
@@ -37,6 +37,10 @@
     "./runtime": {
       "types": "./dist/runtime/index.d.ts",
       "import": "./dist/runtime/index.js"
+    },
+    "./devtools": {
+      "types": "./dist/devtools/index.d.ts",
+      "import": "./dist/devtools/index.js"
     },
     "./schema/pergamon.schema.json": "./schema/pergamon.schema.json",
     "./styles/base.css": "./styles/base.css",

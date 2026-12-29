@@ -2,7 +2,7 @@
 
 > 状态：配置解析、引用树、校验、ElementRegistry 与 L4 静态/hydration demo 已实现。
 > 入口：`/l4/index`；配置：`apps/l4/pergamon.jsonc`。
-> 测试：配置单测 8/8，编译器单测 5/5，L4 静态 15/15，L4 runtime 27/27。
+> 测试：配置单测 10/10，编译器单测 5/5，L4 静态 18/18，L4 runtime 38/38。
 
 ## 1. 目标
 

@@ -10,6 +10,7 @@ import {
   type IRPosition,
   type IRRootControl,
   type IRRoute,
+  type IRMotionSpec,
   type IRSite,
   type IRChildNode,
 } from './ir.ts';
@@ -301,6 +302,7 @@ export interface RouteOptions {
   path: string;
   title: string;
   description?: string;
+  motion?: IRMotionSpec;
   root: IRRootControl;
 }
 
@@ -309,6 +311,7 @@ export function route(options: RouteOptions): IRRoute {
     path: options.path,
     title: options.title,
     description: options.description,
+    motion: options.motion,
     root: options.root,
   };
 }
@@ -317,6 +320,7 @@ export interface SiteOptions {
   id?: string;
   title: string;
   theme: string;
+  motion?: IRMotionSpec;
   routes: IRRoute[];
   meta?: Record<string, unknown>;
 }
@@ -327,6 +331,7 @@ export function site(options: SiteOptions): IRSite {
     id: options.id ?? nextId('site'),
     title: options.title,
     theme: options.theme,
+    motion: options.motion,
     routes: options.routes,
     meta: options.meta,
   };

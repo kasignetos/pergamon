@@ -17,3 +17,6 @@ export * from "./render/static.js";
 export * from "./render/custom.js";
 export * from "./actions.js";
 export * from "./render/opaque.js";
+export * from "./motion.js";
+export * from "./render/waiting.js";
+export * from "./page-transition.js";

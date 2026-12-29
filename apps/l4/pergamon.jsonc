@@ -10,24 +10,29 @@
 
   "theme": { "$file": "./theme/eink.jsonc" },
 
+  "motion": { "profile": "motion.profile.metro" },
+
   "sources": {
     "homeText": { "provider": "markdown", "path": "words/index.md" },
     "figure": { "provider": "typst", "path": "art/panel.typ" },
     "menuText": { "provider": "markdown", "path": "words/menu.md" },
-    "aboutText": { "provider": "markdown", "path": "words/about.md" }
+    "aboutText": { "provider": "markdown", "path": "words/about.md" },
+    "loremText": { "provider": "markdown", "path": "words/lorem.md" }
   },
 
   "pages": {
     "index": { "$file": "./manifests/index.page.jsonc" },
     "menu": "./manifests/menu.page.jsonc",
     "about": { "$file": "./manifests/about.page.jsonc" },
-    "lab": { "$file": "./manifests/lab.page.jsonc" }
+    "lab": { "$file": "./manifests/lab.page.jsonc" },
+    "lorem": { "$file": "./manifests/lorem.page.jsonc" }
   },
 
   "routes": {
     "/l4/index": "index",
     "/l4/menu": "menu",
     "/l4/about": "about",
-    "/l4/lab": "lab"
+    "/l4/lab": "lab",
+    "/l4/lorem": "lorem"
   }
 }

@@ -16,6 +16,7 @@ import { Scope } from './scope.ts';
 import type { ActionRegistry, Environment, Message } from './message.ts';
 import type { ControlRendererRegistry } from './render/custom.ts';
 import type { OpaqueControlRegistry } from './render/opaque.ts';
+import { MotionController } from './motion.ts';
 
 export class SceneNode {
   readonly ir: IRNode;
@@ -100,11 +101,18 @@ export class ContainerCanvas extends CanvasNode {
 export class LayerCanvas extends CanvasNode {
 }
 
+export interface ControlTransition {
+  from: string;
+  to: string;
+  activity: string;
+}
+
 export class Control extends SceneNode {
   state: Record<string, unknown>;
   readonly machine: StateMachine;
   private readonly activityHandlers = new Map<string, Set<(detail?: unknown) => void>>();
   private readonly stateHandlers = new Set<(state: Record<string, unknown>) => void>();
+  private readonly transitionHandlers = new Set<(transition: ControlTransition) => void>();
 
   constructor(ir: IRControlNode, scene: Scene, scope?: Scope) {
     super(ir, scene, scope);
@@ -129,6 +137,11 @@ export class Control extends SceneNode {
     return this.resources.use(off);
   }
 
+  onTransition(handler: (transition: ControlTransition) => void): Dispose {
+    this.transitionHandlers.add(handler);
+    return this.resources.use(() => this.transitionHandlers.delete(handler));
+  }
+
   onStateChange(handler: (state: Record<string, unknown>) => void): Dispose {
     this.stateHandlers.add(handler);
     return this.resources.use(() => this.stateHandlers.delete(handler));
@@ -141,8 +154,10 @@ export class Control extends SceneNode {
   }
 
   invoke(activity: string, detail?: unknown): void {
-    const status = this.machine.transition(activity);
-    if (status !== this.state.status) this.setState({ status });
+    const from = this.machine.state;
+    const to = this.machine.transition(activity);
+    if (to !== this.state.status) this.setState({ status: to });
+    for (const handler of [...this.transitionHandlers]) handler({ from, to, activity });
     for (const handler of [...(this.activityHandlers.get(activity) ?? [])]) handler(detail);
     for (const binding of this.actions) {
       if (binding.activity !== activity) continue;
@@ -195,6 +210,7 @@ export interface SceneOptions {
   providers: ContentProviderRegistry;
   controlRenderers?: ControlRendererRegistry;
   opaqueControls?: OpaqueControlRegistry;
+  motion?: MotionController;
 }
 
 export class Scene {
@@ -205,6 +221,7 @@ export class Scene {
   readonly providers: ContentProviderRegistry;
   readonly controlRenderers?: ControlRendererRegistry;
   readonly opaqueControls?: OpaqueControlRegistry;
+  readonly motion: MotionController;
   private readonly cleanups = new Set<() => void>();
   readonly nodes = new Map<string, SceneNode>();
   readonly scopes = new Map<string, Scope>();
@@ -219,6 +236,7 @@ export class Scene {
     this.providers = options.providers;
     this.controlRenderers = options.controlRenderers;
     this.opaqueControls = options.opaqueControls;
+    this.motion = options.motion ?? new MotionController();
     this.pageScope = new Scope(`scope:${options.route.path}`, 'page');
     this.scopes.set(this.pageScope.id, this.pageScope);
     this.root = new RootControl(options.route.root, this);
@@ -263,6 +281,7 @@ export class Scene {
   dispose(): void {
     for (const cleanup of this.cleanups) cleanup();
     this.cleanups.clear();
+    this.motion.dispose();
     this.root.dispose();
     this.pageScope.dispose();
     this.environment.dispose();

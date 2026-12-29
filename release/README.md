@@ -1,6 +1,6 @@
 # pergamon
 
-Pergamon 0.1.0 第一版发布包：三原语静态 Web 框架、JSONC 配置、IR 编译与静态 hydration。
+Pergamon 0.1.0 第一版发布包：三原语静态 Web 框架、JSONC 配置、IR 编译、静态 hydration、opaque 控件、动画与 native devtools。
 
 ## 安装
 
@@ -21,6 +21,7 @@ import { ... } from 'pergamon/runtime';
 - `pergamon/config`：JSONC 入口/引用树/校验；
 - `pergamon/compiler`：ElementRegistry/JSONC → IR；
 - `pergamon/runtime`：浏览器静态 HTML hydration 与站内导航；
+- `pergamon/devtools`：原生调试窗口/opaque launcher；
 - `pergamon/base/extensions`：外部控件 renderer/opaque 类型与注册表；
 - `pergamon/base/node`：IR binary；
 - `pergamon/schema/pergamon.schema.json`；
@@ -40,3 +41,7 @@ npm run build
 
 - 0.1.0：第一次发布包，API 仍可能调整；
 - 外部控件协议尚未完成，当前 `extensions` 是稳定的接入起点。
+
+## License
+
+UNLICENSED. 当前尚未选择开源许可证。

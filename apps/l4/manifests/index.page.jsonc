@@ -1,5 +1,11 @@
 {
   "title": "Index",
+  "motion": {
+    "page": {
+      "forward": "motion.page.slide",
+      "back": "motion.page.slide"
+    }
+  },
   "description": "JSONC 驱动的入口页",
   "layout": "panorama",
   "blocks": [

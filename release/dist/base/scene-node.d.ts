@@ -5,6 +5,7 @@ import { Scope } from './scope.js';
 import type { ActionRegistry, Environment, Message } from './message.js';
 import type { ControlRendererRegistry } from './render/custom.js';
 import type { OpaqueControlRegistry } from './render/opaque.js';
+import { MotionController } from './motion.js';
 export declare class SceneNode {
     readonly ir: IRNode;
     readonly id: string;
@@ -36,15 +37,22 @@ export declare class ContainerCanvas extends CanvasNode {
 }
 export declare class LayerCanvas extends CanvasNode {
 }
+export interface ControlTransition {
+    from: string;
+    to: string;
+    activity: string;
+}
 export declare class Control extends SceneNode {
     state: Record<string, unknown>;
     readonly machine: StateMachine;
     private readonly activityHandlers;
     private readonly stateHandlers;
+    private readonly transitionHandlers;
     constructor(ir: IRControlNode, scene: Scene, scope?: Scope);
     get appearance(): import("./ir.js").IRAppearance | undefined;
     get actions(): IRActionBinding[];
     on(activity: string, handler: (detail?: unknown) => void): Dispose;
+    onTransition(handler: (transition: ControlTransition) => void): Dispose;
     onStateChange(handler: (state: Record<string, unknown>) => void): Dispose;
     setState(patch: Record<string, unknown>): void;
     invoke(activity: string, detail?: unknown): void;
@@ -68,6 +76,7 @@ export interface SceneOptions {
     providers: ContentProviderRegistry;
     controlRenderers?: ControlRendererRegistry;
     opaqueControls?: OpaqueControlRegistry;
+    motion?: MotionController;
 }
 export declare class Scene {
     readonly site: IRSite;
@@ -77,6 +86,7 @@ export declare class Scene {
     readonly providers: ContentProviderRegistry;
     readonly controlRenderers?: ControlRendererRegistry;
     readonly opaqueControls?: OpaqueControlRegistry;
+    readonly motion: MotionController;
     private readonly cleanups;
     readonly nodes: Map<string, SceneNode>;
     readonly scopes: Map<string, Scope>;

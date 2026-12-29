@@ -1,3 +1,4 @@
+import { WaitingIndicator } from "./waiting.js";
 import { renderSceneMarkup } from "./markup.js";
 export class DomRenderer {
     render(scene, host, options = {}) {
@@ -40,6 +41,8 @@ export class DomRenderer {
     attach(scene, root, options) {
         this.attachControls(scene, root, options);
         this.attachContent(scene, root);
+        this.attachPresence(scene, root);
+        this.attachWaiting(scene, root);
     }
     attachControls(scene, root, options) {
         for (const primitive of scene.nodes.values()) {
@@ -56,6 +59,18 @@ export class DomRenderer {
                 continue;
             }
             element.dataset.pBound = 'true';
+            if (!scene.opaqueControls?.has(ir.type) && !scene.controlRenderers?.has(ir.type)) {
+                control.onTransition((transition) => {
+                    element.dataset.pStatus = transition.to;
+                    const token = ir.motion?.states?.[transition.to]
+                        ?? ir.motion?.transition
+                        ?? scene.site.motion?.transition
+                        ?? scene.site.motion?.default;
+                    if (!token)
+                        return;
+                    scene.motion.transition(element, transition, token);
+                });
+            }
             const opaque = scene.opaqueControls?.get(ir.type);
             if (opaque) {
                 this.attachOpaque(scene, control, element, opaque);
@@ -267,6 +282,57 @@ export class DomRenderer {
         }
         if (typeof control.state.status === 'string' && control.state.status) {
             element.setAttribute('data-p-status', control.state.status);
+        }
+    }
+    attachWaiting(scene, root) {
+        for (const node of scene.nodes.values()) {
+            const token = node.ir.motion?.waiting ?? scene.site.motion?.waiting;
+            if (!token)
+                continue;
+            if (node.kind === 'control') {
+                const type = node.ir.type;
+                if (scene.opaqueControls?.has(type) || scene.controlRenderers?.has(type))
+                    continue;
+            }
+            const element = root.querySelector(`[data-p-id="${cssEscape(node.id)}"]`);
+            if (!element || element.dataset.pWaitingBound === 'true')
+                continue;
+            element.dataset.pWaitingBound = 'true';
+            const indicator = new WaitingIndicator(scene, element, token);
+            scene.addCleanup(() => indicator.dispose());
+        }
+    }
+    attachPresence(scene, root) {
+        for (const node of scene.nodes.values()) {
+            if (node === scene.root)
+                continue;
+            const ir = node.ir;
+            const motion = ir.motion;
+            if (!motion || (!motion.enter && !motion.scope))
+                continue;
+            if (node.kind === 'control') {
+                const type = ir.type;
+                if (scene.opaqueControls?.has(type) || scene.controlRenderers?.has(type))
+                    continue;
+            }
+            const element = root.querySelector(`[data-p-id="${cssEscape(node.id)}"]`);
+            if (!element || element.dataset.pPresenceBound === 'true')
+                continue;
+            element.dataset.pPresenceBound = 'true';
+            const enterToken = motion.enter ?? scene.site.motion?.enter;
+            if (enterToken)
+                scene.motion.presence(element, 'enter', enterToken);
+            if (motion.scope ?? scene.site.motion?.scope) {
+                const scopeMotion = motion.scope ?? scene.site.motion?.scope;
+                if (node.scope === scene.pageScope)
+                    continue;
+                const off = node.scope.onActiveChange((active) => {
+                    const token = active ? scopeMotion?.enter : scopeMotion?.exit;
+                    if (token)
+                        scene.motion.presence(element, active ? 'enter' : 'exit', token);
+                });
+                scene.addCleanup(off);
+            }
         }
     }
     attachContent(scene, root) {

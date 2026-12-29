@@ -40,6 +40,7 @@ export class Environment {
 }
 export class ActionRegistry {
     handlers = new Map();
+    traceHandlers = new Set();
     register(name, handler) {
         this.handlers.set(name, handler);
         return () => {
@@ -48,6 +49,7 @@ export class ActionRegistry {
         };
     }
     run(name, context) {
+        this.trace(name, context);
         const handler = this.handlers.get(name);
         if (!handler)
             return undefined;
@@ -55,5 +57,20 @@ export class ActionRegistry {
     }
     has(name) {
         return this.handlers.has(name);
+    }
+    onRun(handler) {
+        this.traceHandlers.add(handler);
+        return () => this.traceHandlers.delete(handler);
+    }
+    trace(name, context) {
+        const trace = {
+            action: name,
+            sourceId: context.sourceId,
+            controlType: context.controlType,
+            params: context.params,
+            at: Date.now(),
+        };
+        for (const handler of [...this.traceHandlers])
+            handler(trace);
     }
 }

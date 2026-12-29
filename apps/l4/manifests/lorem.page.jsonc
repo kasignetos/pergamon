@@ -1,0 +1,29 @@
+{
+  "title": "Lorem Ipsum",
+  "description": "长文本、标题、列表、引用与代码的排版压力测试",
+  "layout": "panorama",
+  "motion": {
+    "page": {
+      "forward": "motion.page.slide",
+      "back": "motion.page.slide"
+    }
+  },
+  "blocks": [
+    {
+      "content": "loremText",
+      "scope": "viewport",
+      "motion": {
+        "enter": "motion.presence.fade-up",
+        "scope": {
+          "enter": "motion.presence.fade",
+          "exit": "motion.presence.fade"
+        }
+      },
+      "layout": {
+        "width": "min(100%, 72ch)",
+        "maxWidth": "72ch",
+        "overflow": "visible"
+      }
+    }
+  ]
+}

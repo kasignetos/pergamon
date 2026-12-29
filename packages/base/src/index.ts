@@ -20,3 +20,9 @@ export * from './render/custom.ts';
 export * from './actions.ts';
 
 export * from './render/opaque.ts';
+
+export * from './motion.ts';
+
+export * from './render/waiting.ts';
+
+export * from './page-transition.ts';

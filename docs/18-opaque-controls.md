@@ -1,7 +1,7 @@
 # 18 · Opaque 控件
 
-> 状态：v0.1 原型已实现；L4 `/l4/lab` 同时包含普通 custom control 和 opaque control。
-> 测试：L4 static 15/15，L4 runtime 27/27。
+> 状态：opaque v0.1 已实现并接入 L4；外部插件协议仍不在本版范围。
+> 测试：L4 static 18/18，L4 runtime 38/38。
 
 ## 1. 定义
 

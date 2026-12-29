@@ -1,5 +1,6 @@
 import type { IRControlNode } from '../ir.ts';
 import type { OpaqueControlDefinition } from './opaque.ts';
+import { WaitingIndicator } from './waiting.ts';
 import type { Content, Control, Scene } from '../scene-node.ts';
 import { renderSceneMarkup } from './markup.ts';
 
@@ -46,6 +47,8 @@ export class DomRenderer {
   private attach(scene: Scene, root: HTMLElement, options: DomRenderOptions): void {
     this.attachControls(scene, root, options);
     this.attachContent(scene, root);
+    this.attachPresence(scene, root);
+    this.attachWaiting(scene, root);
   }
 
   private attachControls(scene: Scene, root: HTMLElement, options: DomRenderOptions): void {
@@ -62,6 +65,18 @@ export class DomRenderer {
         continue;
       }
       element.dataset.pBound = 'true';
+
+      if (!scene.opaqueControls?.has(ir.type) && !scene.controlRenderers?.has(ir.type)) {
+        control.onTransition((transition) => {
+          element.dataset.pStatus = transition.to;
+          const token = ir.motion?.states?.[transition.to]
+            ?? ir.motion?.transition
+            ?? scene.site.motion?.transition
+            ?? scene.site.motion?.default;
+          if (!token) return;
+          scene.motion.transition(element, transition, token);
+        });
+      }
 
       const opaque = scene.opaqueControls?.get(ir.type);
       if (opaque) {
@@ -254,6 +269,51 @@ export class DomRenderer {
     }
     if (typeof control.state.status === 'string' && control.state.status) {
       element.setAttribute('data-p-status', control.state.status);
+    }
+  }
+
+
+
+  private attachWaiting(scene: Scene, root: HTMLElement): void {
+    for (const node of scene.nodes.values()) {
+      const token = node.ir.motion?.waiting ?? scene.site.motion?.waiting;
+      if (!token) continue;
+      if (node.kind === 'control') {
+        const type = (node.ir as IRControlNode).type;
+        if (scene.opaqueControls?.has(type) || scene.controlRenderers?.has(type)) continue;
+      }
+      const element = root.querySelector<HTMLElement>(`[data-p-id="${cssEscape(node.id)}"]`);
+      if (!element || element.dataset.pWaitingBound === 'true') continue;
+      element.dataset.pWaitingBound = 'true';
+      const indicator = new WaitingIndicator(scene, element, token);
+      scene.addCleanup(() => indicator.dispose());
+    }
+  }
+
+  private attachPresence(scene: Scene, root: HTMLElement): void {
+    for (const node of scene.nodes.values()) {
+      if (node === scene.root) continue;
+      const ir = node.ir;
+      const motion = ir.motion;
+      if (!motion || (!motion.enter && !motion.scope)) continue;
+      if (node.kind === 'control') {
+        const type = (ir as IRControlNode).type;
+        if (scene.opaqueControls?.has(type) || scene.controlRenderers?.has(type)) continue;
+      }
+      const element = root.querySelector<HTMLElement>(`[data-p-id="${cssEscape(node.id)}"]`);
+      if (!element || element.dataset.pPresenceBound === 'true') continue;
+      element.dataset.pPresenceBound = 'true';
+      const enterToken = motion.enter ?? scene.site.motion?.enter;
+      if (enterToken) scene.motion.presence(element, 'enter', enterToken);
+      if (motion.scope ?? scene.site.motion?.scope) {
+        const scopeMotion = motion.scope ?? scene.site.motion?.scope;
+        if (node.scope === scene.pageScope) continue;
+        const off = node.scope.onActiveChange((active) => {
+          const token = active ? scopeMotion?.enter : scopeMotion?.exit;
+          if (token) scene.motion.presence(element, active ? 'enter' : 'exit', token);
+        });
+        scene.addCleanup(off);
+      }
     }
   }
 

@@ -249,3 +249,34 @@ body {
 .p-hamburger[data-open="true"] .p-hamburger-line:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
 .p-opaque-surface { position: relative; display: block; width: 100%; min-height: 1px; }
+
+/* Waiting loop: target carries aria-busy + is-p-waiting */
+.p-content-host[aria-busy="true"], .p-control[aria-busy="true"] { position: relative; }
+.is-p-waiting::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: p-waiting-spin .8s linear infinite;
+  pointer-events: none;
+}
+.is-p-pulsing { animation: p-waiting-pulse 1.4s ease-in-out infinite; }
+.is-p-skeleton {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+  background-size: 200% 100%;
+  animation: p-waiting-skeleton 1.4s linear infinite;
+}
+@keyframes p-waiting-spin { to { transform: rotate(360deg); } }
+@keyframes p-waiting-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes p-waiting-skeleton { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .is-p-waiting::after, .is-p-pulsing, .is-p-skeleton {
+    animation: none;
+  }
+  .is-p-pulsing { opacity: .6; }
+}

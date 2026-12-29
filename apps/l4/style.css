@@ -615,3 +615,15 @@ body::before {
   text-transform: uppercase;
 }
 .opaque-media-value { font: 12px/1 var(--p-font-mono, monospace); }
+
+.p-devtools-trigger {
+  border: 1px solid var(--p-accent);
+  background: transparent;
+  color: inherit;
+  padding: 8px 14px;
+  font: 600 11px/1 var(--p-font-mono, monospace);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.p-devtools-trigger:hover { background: var(--p-accent-soft); }

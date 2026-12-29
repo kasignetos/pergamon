@@ -1,6 +1,7 @@
 import { DisposableOwner } from "./lifecycle.js";
 import { machineFor } from "./state.js";
 import { Scope } from "./scope.js";
+import { MotionController } from "./motion.js";
 export class SceneNode {
     ir;
     id;
@@ -78,6 +79,7 @@ export class Control extends SceneNode {
     machine;
     activityHandlers = new Map();
     stateHandlers = new Set();
+    transitionHandlers = new Set();
     constructor(ir, scene, scope) {
         super(ir, scene, scope);
         this.state = { ...(ir.state ?? {}) };
@@ -99,6 +101,10 @@ export class Control extends SceneNode {
         const off = () => this.activityHandlers.get(activity)?.delete(handler);
         return this.resources.use(off);
     }
+    onTransition(handler) {
+        this.transitionHandlers.add(handler);
+        return this.resources.use(() => this.transitionHandlers.delete(handler));
+    }
     onStateChange(handler) {
         this.stateHandlers.add(handler);
         return this.resources.use(() => this.stateHandlers.delete(handler));
@@ -110,9 +116,12 @@ export class Control extends SceneNode {
             handler(this.state);
     }
     invoke(activity, detail) {
-        const status = this.machine.transition(activity);
-        if (status !== this.state.status)
-            this.setState({ status });
+        const from = this.machine.state;
+        const to = this.machine.transition(activity);
+        if (to !== this.state.status)
+            this.setState({ status: to });
+        for (const handler of [...this.transitionHandlers])
+            handler({ from, to, activity });
         for (const handler of [...(this.activityHandlers.get(activity) ?? [])])
             handler(detail);
         for (const binding of this.actions) {
@@ -160,6 +169,7 @@ export class Scene {
     providers;
     controlRenderers;
     opaqueControls;
+    motion;
     cleanups = new Set();
     nodes = new Map();
     scopes = new Map();
@@ -173,6 +183,7 @@ export class Scene {
         this.providers = options.providers;
         this.controlRenderers = options.controlRenderers;
         this.opaqueControls = options.opaqueControls;
+        this.motion = options.motion ?? new MotionController();
         this.pageScope = new Scope(`scope:${options.route.path}`, 'page');
         this.scopes.set(this.pageScope.id, this.pageScope);
         this.root = new RootControl(options.route.root, this);
@@ -208,6 +219,7 @@ export class Scene {
         for (const cleanup of this.cleanups)
             cleanup();
         this.cleanups.clear();
+        this.motion.dispose();
         this.root.dispose();
         this.pageScope.dispose();
         this.environment.dispose();

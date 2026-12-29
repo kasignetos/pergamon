@@ -1,5 +1,11 @@
 {
   "title": "About",
+  "motion": {
+    "page": {
+      "forward": "motion.page.slide",
+      "back": "motion.page.slide"
+    }
+  },
   "description": "页面引用块引用",
   "layout": "panorama",
   "blocks": [

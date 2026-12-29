@@ -1,4 +1,4 @@
-import { container, content, heading, layer, link, route, site, text, } from "../base/index.js";
+import { container, content, heading, layer, link, route, site, text, resolveMotionSpec, } from "../base/index.js";
 import { createDefaultRegistry } from "./elements.js";
 import { layoutToPosition, normalizeLifecycle, normalizeScope, } from "./registry.js";
 function slug(routePath) {
@@ -52,6 +52,8 @@ function blockChildren(page, pageId, context) {
         if (block.lifecycle !== undefined)
             node.lifecycle = normalizeLifecycle(block.lifecycle);
         node.position = layoutToPosition(block.layout);
+        if (block.motion)
+            node.motion = resolveMotionSpec(block.motion);
         node.meta = { ...(node.meta ?? {}), configPath: `${context.path}.blocks[${index}]`, source: block.content };
         children.push(node);
     }
@@ -114,6 +116,7 @@ function buildPage(config, routePath, pageId, options, registry) {
         path: routePath,
         title: page.title,
         description: page.description,
+        motion: resolveMotionSpec(page.motion),
         root: {
             kind: 'control',
             type: 'root',
@@ -131,6 +134,7 @@ export function compilePergamonSite(config, options) {
         theme: typeof config.theme === 'object' && config.theme && 'id' in config.theme
             ? String(config.theme.id)
             : 'dark',
+        motion: resolveMotionSpec(config.motion),
         routes,
         meta: {
             ...(options.meta ?? {}),

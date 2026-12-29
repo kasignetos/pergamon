@@ -1,4 +1,4 @@
-import { actionsFrom } from "../base/index.js";
+import { actionsFrom, resolveMotionSpec } from "../base/index.js";
 /** 内置与开发者自定义元素的类型注册表；只负责 JSONC → IR。 */
 export class ElementRegistry {
     builders = new Map();
@@ -33,6 +33,8 @@ export class ElementRegistry {
 export function applyCommon(node, source, context) {
     if (source.scope !== undefined)
         node.scope = normalizeScope(source.scope);
+    if (isRecord(source.motion))
+        node.motion = resolveMotionSpec(source.motion);
     if (source.lifecycle !== undefined)
         node.lifecycle = normalizeLifecycle(source.lifecycle);
     if (source.appearance !== undefined && isRecord(source.appearance)) {

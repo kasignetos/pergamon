@@ -1,4 +1,5 @@
 import type { Scope } from './scope.js';
+import type { Dispose } from './lifecycle.js';
 export type MessageScope = 'self' | 'container' | 'page' | 'environment';
 export interface Message<T = unknown> {
     type: string;
@@ -31,9 +32,19 @@ export interface ActionContext {
     payload?: unknown;
 }
 export type ActionHandler = (context: ActionContext) => Message | void;
+export interface ActionTrace {
+    action: string;
+    sourceId?: string;
+    controlType?: string;
+    params?: Record<string, unknown>;
+    at: number;
+}
 export declare class ActionRegistry {
     private readonly handlers;
+    private readonly traceHandlers;
     register(name: string, handler: ActionHandler): () => void;
     run(name: string, context: Omit<ActionContext, 'action'>): Message | void;
     has(name: string): boolean;
+    onRun(handler: (trace: ActionTrace) => void): Dispose;
+    trace(name: string, context: Omit<ActionContext, 'action'>): void;
 }

@@ -1,4 +1,4 @@
-import { ActionRegistry, DomRenderer, Environment, createDefaultProviders, createScene, } from "../base/index.js";
+import { ActionRegistry, DomRenderer, Environment, createDefaultProviders, createScene, PageTransitionController, } from "../base/index.js";
 function normalizePath(path) {
     return path.replace(/\/+$/, '') || '/';
 }
@@ -12,10 +12,16 @@ export function startPergamonRuntime(options) {
     const providers = options.providers ?? createDefaultProviders();
     const actions = options.actions ?? new ActionRegistry();
     const renderer = new DomRenderer();
+    const pageTransition = new PageTransitionController(options.pageTransitions);
     let scene = null;
     let current = routeFor(location.pathname);
     let stopVisibility = null;
     let navigationSeq = 0;
+    let historyIndex = Number(history.state?.index ?? 0);
+    let pendingScene = null;
+    let pendingOutgoing = null;
+    let hostPosition = null;
+    const scrollPositions = new Map();
     if (!actions.has('navigate')) {
         actions.register('navigate', (context) => {
             const href = typeof context.params?.href === 'string' ? context.params.href : '';
@@ -29,20 +35,25 @@ export function startPergamonRuntime(options) {
     function routeFor(path) {
         return routeMap.get(normalizePath(path)) ?? fallback;
     }
+    function emit(event) {
+        options.onEvent?.({ ...event, at: Date.now() });
+    }
     function makeScene(route) {
         return createScene(site, route, {
             providers,
             actions,
             controlRenderers: options.controlRenderers,
             opaqueControls: options.opaqueControls,
+            motion: options.motion,
             environment: new Environment(route.path),
         });
     }
     function render(route, fetchedHtml) {
         stopVisibility?.();
         stopVisibility = null;
-        scene?.dispose();
+        const previous = scene;
         scene = null;
+        const outgoing = host.querySelector('.p-root')?.cloneNode(true);
         if (fetchedHtml) {
             const doc = new DOMParser().parseFromString(fetchedHtml, 'text/html');
             const nextApp = doc.querySelector('#app');
@@ -55,11 +66,29 @@ export function startPergamonRuntime(options) {
             ? renderer.hydrate(nextScene, host)
             : renderer.render(nextScene, host);
         scene = nextScene;
+        options.onScene?.(nextScene);
         stopVisibility = renderer.observeVisibility(nextScene, root);
         root.dataset.runtimeHydrated = 'true';
         current = route;
         document.title = `${route.title} · ${site.title}`;
         options.onRoute?.(route);
+        return { previous, incoming: root, outgoing };
+    }
+    function pageToken(route, direction) {
+        const local = direction === 'back' ? route.motion?.page?.back : route.motion?.page?.forward;
+        const fallback = direction === 'back' ? site.motion?.page?.back : site.motion?.page?.forward;
+        return local ?? fallback;
+    }
+    function cleanupPageTransition() {
+        pageTransition.cancel();
+        pendingOutgoing?.remove();
+        pendingOutgoing = null;
+        pendingScene?.dispose();
+        pendingScene = null;
+        if (hostPosition !== null) {
+            host.style.position = hostPosition;
+            hostPosition = null;
+        }
     }
     async function fetchApp(path) {
         try {
@@ -85,9 +114,48 @@ export function startPergamonRuntime(options) {
         const html = navigateOptions.html ?? await fetchApp(next.path);
         if (token !== navigationSeq)
             return;
-        render(next, html ?? undefined);
+        cleanupPageTransition();
+        const direction = navigateOptions.direction ?? 'forward';
+        emit({ type: 'navigation', from, to: next.path, direction });
+        scrollPositions.set(from, window.scrollY);
+        const rendered = render(next, html ?? undefined);
+        const motionToken = pageToken(next, direction);
+        if (motionToken && rendered.outgoing) {
+            pendingScene = rendered.previous;
+            pendingOutgoing = rendered.outgoing;
+            if (getComputedStyle(host).position === 'static') {
+                hostPosition = host.style.position;
+                host.style.position = 'relative';
+            }
+            pendingOutgoing.style.position = 'absolute';
+            pendingOutgoing.style.inset = '0';
+            pendingOutgoing.style.pointerEvents = 'none';
+            pendingOutgoing.style.zIndex = '20';
+            pendingOutgoing.setAttribute('aria-hidden', 'true');
+            pendingOutgoing.setAttribute('inert', '');
+            host.appendChild(pendingOutgoing);
+            const outgoing = pendingOutgoing;
+            emit({ type: 'page-transition', phase: 'start', token: motionToken, from, to: next.path, direction });
+            void pageTransition.run({
+                incoming: rendered.incoming,
+                outgoing,
+                direction,
+                reducedMotion: false,
+            }, motionToken).finally(() => {
+                emit({ type: 'page-transition', phase: 'end', token: motionToken, from, to: next.path, direction });
+                if (pendingOutgoing === outgoing)
+                    cleanupPageTransition();
+            });
+        }
+        else {
+            rendered.previous?.dispose();
+        }
         if (navigateOptions.push !== false) {
-            history.pushState({ path: next.path, prev: from }, '', next.path);
+            historyIndex = navigateOptions.index ?? historyIndex + 1;
+            history.pushState({ path: next.path, prev: from, index: historyIndex }, '', next.path);
+        }
+        else if (navigateOptions.index !== undefined) {
+            historyIndex = navigateOptions.index;
         }
         window.scrollTo(0, 0);
     }
@@ -110,13 +178,15 @@ export function startPergamonRuntime(options) {
         event.preventDefault();
         void navigate(url.pathname);
     }
-    function onPopState() {
-        void navigate(location.pathname, { push: false });
+    function onPopState(event) {
+        const nextIndex = Number(event.state?.index ?? historyIndex - 1);
+        const direction = nextIndex < historyIndex ? 'back' : 'forward';
+        void navigate(location.pathname, { push: false, direction, index: nextIndex });
     }
     document.addEventListener('click', onClick);
     window.addEventListener('popstate', onPopState);
     render(current);
-    history.replaceState({ path: current.path, prev: null }, '', current.path);
+    history.replaceState({ path: current.path, prev: null, index: historyIndex }, '', current.path);
     return {
         navigate,
         currentRoute: () => current,
@@ -124,6 +194,8 @@ export function startPergamonRuntime(options) {
         dispose() {
             document.removeEventListener('click', onClick);
             window.removeEventListener('popstate', onPopState);
+            cleanupPageTransition();
+            pageTransition.dispose();
             stopVisibility?.();
             scene?.dispose();
             scene = null;

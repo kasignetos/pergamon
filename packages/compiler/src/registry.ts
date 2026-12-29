@@ -1,4 +1,4 @@
-import { actionsFrom, type IRAppearance, type IRLayout, type IRNode, type IRPosition } from '../../base/src/index.ts';
+import { actionsFrom, resolveMotionSpec, type IRAppearance, type IRLayout, type IRNode, type IRPosition } from '../../base/src/index.ts';
 import type { ElementBuildContext, ElementBuilder, ElementRegistryLike } from './types.ts';
 
 /** 内置与开发者自定义元素的类型注册表；只负责 JSONC → IR。 */
@@ -34,6 +34,7 @@ export class ElementRegistry implements ElementRegistryLike {
 
 export function applyCommon(node: IRNode, source: Record<string, unknown>, context: ElementBuildContext): IRNode {
   if (source.scope !== undefined) node.scope = normalizeScope(source.scope);
+  if (isRecord(source.motion)) node.motion = resolveMotionSpec(source.motion as IRNode['motion']);
   if (source.lifecycle !== undefined) node.lifecycle = normalizeLifecycle(source.lifecycle);
   if (source.appearance !== undefined && isRecord(source.appearance)) {
     node.appearance = { ...(node.appearance ?? {}), ...(source.appearance as IRAppearance) };

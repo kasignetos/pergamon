@@ -6,7 +6,7 @@
 2. **控件与界面原语**：五种 `RootWidget` 控件 + `RootCanvas` 图层/位置/约束/溢出；导航固定、工具栏延迟出现。
 3. **Markdown + Typst 内容块**：Markdown→HTML；Typst 原生 HTML 成分走 HTML，SVG-only 图形用 `html.frame` 内嵌；两者各自成块，暂不混排。
 4. **三原语模型**：控件 / 内容 / 画布；根控件 `PanoramaControl` 拥有根画布，手势、路由、页面切换由根控件仲裁。
-5. **基础框架 L1/L2/L3 + Pergamon 配置层**：`packages/base` + `packages/config` + `apps/l1`/`l2`/`l3` + `apps/l4` JSONC demo；L3 加入同构导航、ResourceRegistry、Gallery、Astro adapter、A11y/视觉回归，L4 加入入口 JSONC/引用树。
+5. **基础框架 L1/L2/L3 + Pergamon 配置层**：`packages/base` + `packages/config` + `apps/l1`/`l2`/`l3` + `apps/l4` JSONC demo；L3 加入同构导航、ResourceRegistry、Gallery、Astro adapter、A11y/视觉回归，L4 加入入口 JSONC/引用树；`/l4/lorem` 是长文本排版压力页。
 6. **视觉资产延续**：e-ink 灰阶 + 橄榄强调色；`Huiwen-mincho` / `Gentium` / `Libertinus Math` / `Google Sans Code`；里拉琴 logo 与 favicon 来自 `resources/`。
 
 ## 运行
@@ -35,10 +35,11 @@ node ../test/e2e-l3.mjs  # 基础框架 L3 + 同构导航/资源，53 项
 node ../test/e2e-astro.mjs # Astro content collection adapter，11 项
 node ../test/a11y-l3.mjs # A11y，11 项
 node ../test/visual-l3.mjs # 固定视口截图哈希，3 项
-node ../test/e2e-l4.mjs   # Pergamon JSONC 配置 demo，15 项
-node --test ../packages/config/test/*.test.ts # JSONC/schema/诊断，8 项
+node ../test/e2e-l4.mjs   # Pergamon JSONC 配置 demo，18 项
+node --test ../packages/config/test/*.test.ts # JSONC/schema/诊断，10 项
 node --test ../packages/compiler/test/*.test.ts # ElementRegistry/compiler，5 项
-node ../test/e2e-l4-runtime.mjs # L4 静态 hydration/导航/自定义控件，27 项
+node ../test/e2e-l4-runtime.mjs # L4 静态 hydration/导航/自定义控件，38 项
+node ../test/e2e-l4-debug.mjs   # Native debug window 树/高亮/过滤/event，14 项
 ```
 
 ## 截图
@@ -82,6 +83,10 @@ node ../test/e2e-l4-runtime.mjs # L4 静态 hydration/导航/自定义控件，2
 ![Pergamon 自绘媒体控件](screenshots/l4-media.png)
 
 ![Pergamon opaque 控件](screenshots/l4-opaque.png)
+
+![Pergamon Lorem 排版压力页](screenshots/l4-lorem.png)
+
+![Pergamon native debug window](screenshots/l4-debug-events.png)
 
 ## 路由与 URL 规则
 

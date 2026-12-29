@@ -13,5 +13,7 @@ export declare class DomRenderer {
     private attachControls;
     private attachOpaque;
     private syncControl;
+    private attachWaiting;
+    private attachPresence;
     private attachContent;
 }

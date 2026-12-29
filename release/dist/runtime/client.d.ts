@@ -1,5 +1,14 @@
-import { ActionRegistry, type ContentProviderRegistry, type ControlRendererRegistry, type OpaqueControlRegistry, type IRRoute, type IRSite, type Scene } from '../base/index.js';
+import { ActionRegistry, type ContentProviderRegistry, type ControlRendererRegistry, type OpaqueControlRegistry, type MotionController, type PageDirection, type PageTransitionRegistry, type IRRoute, type IRSite, type Scene } from '../base/index.js';
 /** 宿主提供的内容/动作/自定义控件注册；runtime 不隐式读取全局配置。 */
+export interface RuntimeEvent {
+    type: 'navigation' | 'page-transition';
+    at: number;
+    from?: string;
+    to?: string;
+    direction?: PageDirection;
+    phase?: 'start' | 'end' | 'cancel';
+    token?: string;
+}
 export interface PergamonRuntimeOptions {
     site: IRSite;
     host: HTMLElement;
@@ -7,6 +16,10 @@ export interface PergamonRuntimeOptions {
     actions?: ActionRegistry;
     controlRenderers?: ControlRendererRegistry;
     opaqueControls?: OpaqueControlRegistry;
+    motion?: MotionController;
+    pageTransitions?: PageTransitionRegistry;
+    onScene?: (scene: Scene) => void;
+    onEvent?: (event: RuntimeEvent) => void;
     onRoute?: (route: IRRoute) => void;
 }
 export interface PergamonRuntime {

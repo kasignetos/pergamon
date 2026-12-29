@@ -7,7 +7,7 @@
     "node": ">=26"
   },
   "scripts": {
-    "check": "DENO_DIR=.deno deno check packages/base/src/index.ts packages/base/src/extension.ts packages/config/src/index.ts packages/compiler/src/index.ts packages/runtime/src/index.ts apps/l4/src/main.ts apps/l4/custom/media.ts",
+    "check": "DENO_DIR=.deno deno check packages/base/src/index.ts packages/base/src/extension.ts packages/config/src/index.ts packages/compiler/src/index.ts packages/runtime/src/index.ts packages/devtools/src/index.ts apps/l4/src/main.ts apps/l4/custom/media.ts",
     "build:l1": "node tools/build-l1.mjs",
     "build:l2": "node tools/build-l2.mjs",
     "build:l3": "node tools/build-l3.mjs",
@@ -19,6 +19,7 @@
     "test:compiler": "node --test packages/compiler/test/*.test.ts",
     "test:runtime": "node test/e2e-l4-runtime.mjs",
     "test:release": "node test/e2e-release.mjs",
+    "test:debug": "node test/e2e-l4-debug.mjs",
     "test:l1": "node test/e2e-l1.mjs",
     "test:l2": "node test/e2e-l2.mjs",
     "test:l3": "node test/e2e-l3.mjs",
@@ -28,5 +29,10 @@
     "test:l4": "node test/e2e-l4.mjs",
     "serve": "node demo/server.mjs",
     "test:unit": "npm run test:base && npm run test:config && npm run test:compiler && npm run test:release"
+  },
+  "license": "MITNC-1.1",
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "typescript": "^5.9.3"
   }
 }

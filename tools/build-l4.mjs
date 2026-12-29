@@ -5,10 +5,12 @@ import { DEFAULT_ELEMENT_TYPES, formatPergamonIssues, loadPergamon } from '../pa
 import {
   createScene, renderStaticPage, stringifyIR, validateIR,
   createDefaultProviders, ControlRendererRegistry, OpaqueControlRegistry,
+  DEFAULT_MOTION_TOKENS, MOTION_PROFILE_IDS,
 } from '../packages/base/src/index.ts';
 import { compilePergamonSite, createDefaultRegistry, defineElement } from '../packages/compiler/src/index.ts';
 import { mediaElement, mediaRenderer } from '../apps/l4/custom/media.ts';
 import { opaqueMediaDefinition, opaqueMediaElement } from '../apps/l4/custom/opaque-media.ts';
+import { devtoolsElement, devtoolsOpaque } from '../packages/devtools/src/index.ts';
 import { buildBrowserModules } from './lib/browser-modules.mjs';
 import { encodeIRBinary } from '../packages/base/src/node/binary.ts';
 import { renderMarkdown } from '../demo/framework/markdown.mjs';
@@ -59,7 +61,9 @@ function providersFor() {
 async function build() {
   const loaded = await loadPergamon(configEntry, {
     providerIds: ['markdown', 'typst', 'html'],
-    elementTypes: [...DEFAULT_ELEMENT_TYPES, 'media', 'opaque-media'],
+    elementTypes: [...DEFAULT_ELEMENT_TYPES, 'media', 'opaque-media', 'devtools'],
+    motionTokens: DEFAULT_MOTION_TOKENS,
+    motionProfiles: MOTION_PROFILE_IDS,
     strict: true,
   });
   const errors = loaded.issues.filter((issue) => issue.severity === 'error');
@@ -95,10 +99,12 @@ async function build() {
   const elementRegistry = createDefaultRegistry();
   elementRegistry.register('media', defineElement('media', mediaElement).build);
   elementRegistry.register('opaque-media', defineElement('opaque-media', opaqueMediaElement).build);
+  elementRegistry.register('devtools', defineElement('devtools', devtoolsElement).build);
   const controlRenderers = new ControlRendererRegistry();
   controlRenderers.register(mediaRenderer);
   const opaqueControls = new OpaqueControlRegistry();
   opaqueControls.register(opaqueMediaDefinition);
+  opaqueControls.register(devtoolsOpaque);
   const compiled = compilePergamonSite(config, {
     sources: contents,
     registry: elementRegistry,
@@ -120,6 +126,7 @@ async function build() {
       { source: path.join(rootDir, 'apps/l4/src'), target: path.join(assetsDist, 'modules/apps/l4/src') },
       { source: path.join(rootDir, 'apps/l4/custom'), target: path.join(assetsDist, 'modules/apps/l4/custom') },
       { source: path.join(rootDir, 'packages/runtime/src'), target: path.join(assetsDist, 'modules/packages/runtime/src') },
+      { source: path.join(rootDir, 'packages/devtools/src'), target: path.join(assetsDist, 'modules/packages/devtools/src') },
       { source: path.join(rootDir, 'packages/base/src'), target: path.join(assetsDist, 'modules/packages/base/src') },
     ],
   });
